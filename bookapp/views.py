@@ -436,12 +436,18 @@ def delete_product(request,id):
  
 def display_product(request):
         category = request.GET.get("category")
-        author = request.GET.get("author")
-        language = request.GET.get("language")
-        type = request.GET.get("type")
         str1="<table class='table table-striped table-bordered'><thead><th>Id</th><th>Type</th><th>Name</th><th>Quanitity</th><th>Price</th><th>Image</th><th>Details</th><th>Document</th><th>#</th></thead>"
         cursor=connection.cursor()
-        cursor.execute("select p.*,c.category,a.author,l.language from  tbl_book as p inner join   tbl_category as c on p.category_id =c.category_id inner join tbl_author_name as a on p.author_id=a.author_id inner join tbl_language as l on p.language_id=l.language_id  where p.category_id="+str(category))
+        base_sql = (
+            "select p.*,c.category,a.author,l.language from tbl_book as p "
+            "inner join tbl_category as c on p.category_id=c.category_id "
+            "inner join tbl_author_name as a on p.author_id=a.author_id "
+            "inner join tbl_language as l on p.language_id=l.language_id"
+        )
+        if category:
+            cursor.execute(base_sql + " where p.category_id = %s", [category])
+        else:
+            cursor.execute(base_sql)
         data=cursor.fetchall()
         count=1
         for i in data:
